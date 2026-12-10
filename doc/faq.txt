@@ -218,6 +218,11 @@ Anyway, as I received several requests about such feature, since the
 sensors > enable log of measures) and psensor-server
 (+--sensor-log-file+ option). For psensor the log file is
 +$HOME/.psensor/sensors.log+.
+In Preferences > Sensors, the log can be rotated after a configurable
+number of samples and limited to a configurable number of files. The
+default is 900 samples per file and two files total (the active file
+and one archive). At a one-second logging interval, each file covers
+about 15 minutes.
 
 [[S_NO_GRAPH_DISPLAYED]]
 

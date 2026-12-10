@@ -116,6 +116,8 @@ static const char *KEY_INTERFACE_TEMPERATURE_UNIT
 /* Sensor logging settings */
 static const char *KEY_SLOG_ENABLED = "slog-enabled";
 static const char *KEY_SLOG_INTERVAL = "slog-interval";
+static const char *KEY_SLOG_ROTATION_SAMPLES = "slog-rotation-samples";
+static const char *KEY_SLOG_RETAIN_FILES = "slog-retain-files";
 
 /* Path to the script called when a notification is raised */
 static const char *KEY_NOTIFICATION_SCRIPT = "notif-script";
@@ -393,6 +395,18 @@ int config_get_slog_interval(void)
 	return get_int(KEY_SLOG_INTERVAL);
 }
 
+int config_get_slog_rotation_samples(void)
+{
+	int samples = get_int(KEY_SLOG_ROTATION_SAMPLES);
+	return samples > 0 && samples <= 1000000 ? samples : 900;
+}
+
+int config_get_slog_retain_files(void)
+{
+	int files = get_int(KEY_SLOG_RETAIN_FILES);
+	return files > 0 && files <= 100 ? files : 2;
+}
+
 static void set_slog_interval(int interval)
 {
 	if (interval <= 0)
@@ -493,6 +507,8 @@ struct config *config_load(void)
 	c->alpha_channel_enabled = is_alpha_channel_enabled();
 	c->slog_enabled = is_slog_enabled();
 	c->slog_interval = config_get_slog_interval();
+	c->slog_rotation_samples = config_get_slog_rotation_samples();
+	c->slog_retain_files = config_get_slog_retain_files();
 
 	c->sensor_update_interval
 		= get_int(KEY_SENSOR_UPDATE_INTERVAL);
@@ -534,8 +550,12 @@ void config_save(const struct config *c)
 	set_background_color(c->graph_bgcolor);
 	set_foreground_color(c->graph_fgcolor);
 	set_graph_background_alpha(c->graph_bg_alpha);
-	set_slog_enabled(c->slog_enabled);
 	set_slog_interval(c->slog_interval);
+	set_int(KEY_SLOG_ROTATION_SAMPLES,
+		c->slog_rotation_samples > 0 ? c->slog_rotation_samples : 900);
+	set_int(KEY_SLOG_RETAIN_FILES,
+		c->slog_retain_files > 0 ? c->slog_retain_files : 2);
+	set_slog_enabled(c->slog_enabled);
 
 	set_int(KEY_GRAPH_UPDATE_INTERVAL, c->graph_update_interval);
 

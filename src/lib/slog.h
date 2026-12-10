@@ -23,7 +23,11 @@
 
 #include "psensor.h"
 
-bool slog_activate(const char *, struct psensor **, pthread_mutex_t *, int s);
+#define SLOG_DEFAULT_ROTATION_SAMPLES 900
+#define SLOG_DEFAULT_RETAIN_FILES 2
+
+bool slog_activate(const char *, struct psensor **, pthread_mutex_t *, int,
+		   int, int);
 void slog_close(void);
 
 #endif

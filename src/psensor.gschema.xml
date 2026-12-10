@@ -181,6 +181,16 @@
       <description>Interval of the logging of sensors in
       seconds.</description>
     </key>
+    <key name="slog-rotation-samples" type="i">
+      <default>900</default>
+      <summary>Samples written to each sensor log file.</summary>
+      <description>Rotate the sensor log after this many samples.</description>
+    </key>
+    <key name="slog-retain-files" type="i">
+      <default>2</default>
+      <summary>Number of sensor log files to retain.</summary>
+      <description>Includes the current log file and its archives.</description>
+    </key>
     <key name="sensor-update-interval" type="i">
       <default>2</default>
       <summary>Update interface of the sensor values</summary>

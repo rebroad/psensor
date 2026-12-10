@@ -64,6 +64,8 @@ struct config {
 
 	bool slog_enabled;
 	int slog_interval;
+	int slog_rotation_samples;
+	int slog_retain_files;
 };
 
 /* Loads psensor configuration */
@@ -101,6 +103,8 @@ bool is_slog_enabled(void);
 void config_set_slog_enabled_changed_cbk(void (*)(void *), void *);
 
 int config_get_slog_interval(void);
+int config_get_slog_rotation_samples(void);
+int config_get_slog_retain_files(void);
 
 bool config_is_smooth_curves_enabled(void);
 void config_set_smooth_curves_enabled(bool);

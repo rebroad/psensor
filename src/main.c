@@ -529,7 +529,9 @@ int main(int argc, char **argv)
 		slog_activate(NULL,
 			      ui.sensors,
 			      &ui.sensors_mutex,
-			      config_get_slog_interval());
+			      config_get_slog_interval(),
+			      config_get_slog_rotation_samples(),
+			      config_get_slog_retain_files());
 
 	ui_status_init(&ui);
 	ui_status_set_visible(1);

@@ -310,7 +310,9 @@ static void slog_enabled_cbk(void *data)
 	log_debug("slog_enabled_cbk");
 
 	if (is_slog_enabled())
-		slog_activate(NULL, sensors, mutex, config_get_slog_interval());
+		slog_activate(NULL, sensors, mutex, config_get_slog_interval(),
+			      config_get_slog_rotation_samples(),
+			      config_get_slog_retain_files());
 	else
 		slog_close();
 }

@@ -470,7 +470,9 @@ int main(int argc, char *argv[])
 		ret = slog_activate(slog_file,
 				    server_data.sensors,
 				    &mutex,
-				    slog_interval);
+				    slog_interval,
+				    SLOG_DEFAULT_ROTATION_SAMPLES,
+				    SLOG_DEFAULT_RETAIN_FILES);
 		if (!ret)
 			log_err(_("Failed to activate logging of sensors."));
 	}

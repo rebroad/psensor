@@ -28,6 +28,7 @@
 #include <pgtop2.h>
 #include <pudisks2.h>
 #include <pxdg.h>
+#include <slog.h>
 #include <ui.h>
 #include <ui_color.h>
 #include <ui_pref.h>
@@ -89,7 +90,8 @@ void ui_pref_dialog_run(struct ui_psensor *ui)
 	GtkColorChooser *w_color_fg, *w_color_bg;
 	GtkScale *w_bg_opacity;
 	GtkSpinButton *w_update_interval, *w_monitoring_duration,
-		*w_s_update_interval, *w_slog_interval;
+		*w_s_update_interval, *w_slog_interval,
+		*w_slog_rotation_samples, *w_slog_retain_files;
 	GtkComboBox *w_sensorlist_pos;
 	GtkToggleButton *w_enable_menu, *w_enable_launcher_counter,
 		*w_hide_on_startup, *w_win_restore, *w_slog_enabled,
@@ -99,8 +101,14 @@ void ui_pref_dialog_run(struct ui_psensor *ui)
 	GtkComboBoxText *w_temp_unit;
 	GtkEntry *w_notif_script;
 	char *notif_script;
+	bool slog_was_enabled;
+	int old_slog_interval, old_slog_rotation_samples, old_slog_retain_files;
 
 	cfg = ui->config;
+	slog_was_enabled = cfg->slog_enabled;
+	old_slog_interval = cfg->slog_interval;
+	old_slog_rotation_samples = cfg->slog_rotation_samples;
+	old_slog_retain_files = cfg->slog_retain_files;
 
 	builder = gtk_builder_new();
 
@@ -207,6 +215,13 @@ void ui_pref_dialog_run(struct ui_psensor *ui)
 	w_slog_interval = GTK_SPIN_BUTTON
 		(gtk_builder_get_object(builder, "slog_interval"));
 	gtk_spin_button_set_value(w_slog_interval, cfg->slog_interval);
+	w_slog_rotation_samples = GTK_SPIN_BUTTON
+		(gtk_builder_get_object(builder, "slog_rotation_samples"));
+	gtk_spin_button_set_value(w_slog_rotation_samples,
+				  cfg->slog_rotation_samples);
+	w_slog_retain_files = GTK_SPIN_BUTTON
+		(gtk_builder_get_object(builder, "slog_retain_files"));
+	gtk_spin_button_set_value(w_slog_retain_files, cfg->slog_retain_files);
 
 	w_hide_on_startup
 		= GTK_TOGGLE_BUTTON(gtk_builder_get_object(builder,
@@ -364,10 +379,24 @@ void ui_pref_dialog_run(struct ui_psensor *ui)
 
 		cfg->slog_interval
 			= gtk_spin_button_get_value_as_int(w_slog_interval);
+		cfg->slog_rotation_samples = gtk_spin_button_get_value_as_int
+			(w_slog_rotation_samples);
+		cfg->slog_retain_files = gtk_spin_button_get_value_as_int
+			(w_slog_retain_files);
 
 		cfg->sensor_values_max_length = compute_values_max_length(cfg);
 
 		config_save(cfg);
+		if (slog_was_enabled && cfg->slog_enabled &&
+		    (old_slog_interval != cfg->slog_interval ||
+		     old_slog_rotation_samples != cfg->slog_rotation_samples ||
+		     old_slog_retain_files != cfg->slog_retain_files)) {
+			slog_close();
+			slog_activate(NULL, ui->sensors, &ui->sensors_mutex,
+				      cfg->slog_interval,
+				      cfg->slog_rotation_samples,
+				      cfg->slog_retain_files);
+		}
 
 		config_set_smooth_curves_enabled
 			(gtk_toggle_button_get_active(w_smooth_curves));
