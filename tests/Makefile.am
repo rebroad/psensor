@@ -12,6 +12,7 @@ EXTRA_DIST = checkpatch.pl \
 check_PROGRAMS = test-io-dir-list \
 	test-psensor-type-to-unit-str \
 	test-psensor-value-to-str \
+	test-slog-rotation \
 	test-url-encode \
 	test-url-normalize
 
@@ -33,12 +34,16 @@ test_psensor_type_to_unit_str_SOURCES = test_psensor_type_to_unit_str.c
 test_psensor_type_to_unit_str_CFLAGS = -I$(top_srcdir)/src/lib
 test_psensor_value_to_str_SOURCES = test_psensor_value_to_str.c
 test_psensor_value_to_str_CFLAGS = -I$(top_srcdir)/src/lib
+test_slog_rotation_SOURCES = test_slog_rotation.c
+test_slog_rotation_CFLAGS = -I$(top_srcdir)/src/lib
+test_slog_rotation_LDADD = $(LDADD) $(PTHREAD_LIBS)
 test_url_encode_SOURCES = test_url_encode.c
 test_url_normalize_SOURCES = test_url_normalize.c
 
 TESTS = test-io-dir-list.sh \
 	test-psensor-type-to-unit-str \
 	test-psensor-value-to-str \
+	test-slog-rotation \
 	test-url-encode \
 	test-url-normalize
 
