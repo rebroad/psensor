@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <slog.h>
@@ -37,6 +38,19 @@ static int fail(const char *message, const char *path)
 	return EXIT_FAILURE;
 }
 
+static int wait_for_file(const char *path)
+{
+	struct timespec delay = { 0, 10000000 };
+	int i;
+
+	for (i = 0; i < 500; i++) {
+		if (access(path, F_OK) == 0)
+			return 0;
+		nanosleep(&delay, NULL);
+	}
+	return -1;
+}
+
 int main(void)
 {
 	char dir[] = "/var/tmp/psensor-slog-XXXXXX";
@@ -44,7 +58,6 @@ int main(void)
 	struct psensor *sensor, *sensors[2];
 	pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 	FILE *f;
-	int i;
 
 	if (!mkdtemp(dir))
 		return fail("cannot create temporary directory", dir);
@@ -64,15 +77,17 @@ int main(void)
 	sensors[0] = sensor;
 	sensors[1] = NULL;
 
-	if (!slog_activate(path, sensors, &mutex, 1, 2, 2))
+	if (!slog_activate(path, sensors, &mutex, 2, 2, 2))
 		return fail("cannot activate sensor logger", path);
 	if (access(stale_archive, F_OK) == 0) {
 		slog_close();
 		return fail("stale archive was not pruned", stale_archive);
 	}
 
-	for (i = 0; i < 5 && access(archive, F_OK) != 0; i++)
-		sleep(1);
+	if (wait_for_file(archive)) {
+		slog_close();
+		return fail("log did not rotate", archive);
+	}
 	slog_close();
 
 	if (access(archive, F_OK) != 0)
@@ -101,14 +116,16 @@ int main(void)
 		if (!f)
 			return fail("cannot seed oldest archive", oldest_archive);
 		fclose(f);
-		if (!slog_activate(path, sensors, &mutex, 1, 1, 3))
+		if (!slog_activate(path, sensors, &mutex, 2, 1, 3))
 			return fail("cannot activate three-file logger", path);
 		if (access(oldest_archive, F_OK) == 0) {
 			slog_close();
 			return fail("oldest archive was not pruned", oldest_archive);
 		}
-		for (i = 0; i < 5 && access(stale_archive, F_OK) != 0; i++)
-			sleep(1);
+		if (wait_for_file(stale_archive)) {
+			slog_close();
+			return fail("three-file rotation did not advance", stale_archive);
+		}
 		slog_close();
 		if (sample_count(archive) != 1 || sample_count(stale_archive) != 1 ||
 		    sample_count(path) != 0)
