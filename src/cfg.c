@@ -398,12 +398,14 @@ int config_get_slog_interval(void)
 int config_get_slog_rotation_samples(void)
 {
 	int samples = get_int(KEY_SLOG_ROTATION_SAMPLES);
+
 	return samples > 0 && samples <= 1000000 ? samples : 900;
 }
 
 int config_get_slog_retain_files(void)
 {
 	int files = get_int(KEY_SLOG_RETAIN_FILES);
+
 	return files > 0 && files <= 100 ? files : 2;
 }
 

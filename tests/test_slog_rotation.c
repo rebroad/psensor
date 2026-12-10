@@ -84,10 +84,44 @@ int main(void)
 	if (access(stale_archive, F_OK) == 0)
 		return fail("retention exceeded two total files", stale_archive);
 
-	psensor_free(sensor);
-	pthread_mutex_destroy(&mutex);
 	unlink(path);
 	unlink(archive);
 	rmdir(dir);
+
+	strcpy(dir, "/var/tmp/psensor-slog-XXXXXX");
+	if (!mkdtemp(dir))
+		return fail("cannot create second temporary directory", dir);
+	snprintf(path, sizeof(path), "%s/sensors.log", dir);
+	snprintf(archive, sizeof(archive), "%s.1", path);
+	snprintf(stale_archive, sizeof(stale_archive), "%s.2", path);
+	{
+		char oldest_archive[264];
+		snprintf(oldest_archive, sizeof(oldest_archive), "%s.3", path);
+		f = fopen(oldest_archive, "w");
+		if (!f)
+			return fail("cannot seed oldest archive", oldest_archive);
+		fclose(f);
+		if (!slog_activate(path, sensors, &mutex, 1, 1, 3))
+			return fail("cannot activate three-file logger", path);
+		if (access(oldest_archive, F_OK) == 0) {
+			slog_close();
+			return fail("oldest archive was not pruned", oldest_archive);
+		}
+		for (i = 0; i < 5 && access(stale_archive, F_OK) != 0; i++)
+			sleep(1);
+		slog_close();
+		if (sample_count(archive) != 1 || sample_count(stale_archive) != 1 ||
+		    sample_count(path) != 0)
+			return fail("three-file retention is incorrect", path);
+		if (access(oldest_archive, F_OK) == 0)
+			return fail("retention exceeded three total files", oldest_archive);
+		unlink(oldest_archive);
+	}
+	unlink(path);
+	unlink(archive);
+	unlink(stale_archive);
+	rmdir(dir);
+	psensor_free(sensor);
+	pthread_mutex_destroy(&mutex);
 	return EXIT_SUCCESS;
 }
