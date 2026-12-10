@@ -268,23 +268,22 @@ static void *slog_routine(void *data)
 
 void slog_close(void)
 {
+	if (thread_started) {
+		pthread_cancel(thread);
+		pthread_join(thread, NULL);
+		thread_started = 0;
+	}
 	if (file) {
-		if (thread_started) {
-			pthread_cancel(thread);
-			pthread_join(thread, NULL);
-			thread_started = 0;
-		}
-
 		fflush(file);
 		fclose(file);
 		file = NULL;
-		free(log_path);
-		log_path = NULL;
-		free(last_values);
-		last_values = NULL;
 	} else {
 		log_debug(_("Sensor log not open, cannot close."));
 	}
+	free(log_path);
+	log_path = NULL;
+	free(last_values);
+	last_values = NULL;
 }
 
 bool slog_activate(const char *path,
